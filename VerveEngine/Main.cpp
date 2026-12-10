@@ -1,6 +1,7 @@
 #include<iostream>
 #include<glad/glad.h>
 #include<GLFW/glfw3.h>
+#include "Window.h"
 
 int main()
 {
@@ -13,11 +14,8 @@ int main()
 	constexpr int32_t WIDTH = 800;
 	constexpr int32_t HEIGHT = 600;
 	
-	glfwInit();
 
-	auto* _win = glfwCreateWindow(WIDTH, HEIGHT, "Verve Engine", nullptr, nullptr);
-
-	glfwMakeContextCurrent(_win);
+	auto _window = Window();
 
 	if (!gladLoadGLLoader((GLADloadproc) glfwGetProcAddress))
 	{
@@ -38,14 +36,14 @@ int main()
 	glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 3 * sizeof(float), (void*)0);
 	glEnableVertexAttribArray(0);
 
-	while (!glfwWindowShouldClose(_win))
+	while (!glfwWindowShouldClose(_window.GetGlfwWindow()))
 	{
 		glClearColor(0.3f, 0.5f, 0.2f, 1.0);
 		glClear(GL_COLOR_BUFFER_BIT);
 
 		glDrawArrays(GL_TRIANGLES, 0, 3);
 
-		glfwSwapBuffers(_win);
+		glfwSwapBuffers(_window.GetGlfwWindow());
 		glfwPollEvents();
 	}
 	glfwTerminate();

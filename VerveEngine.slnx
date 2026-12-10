@@ -3,5 +3,5 @@
     <Platform Name="x64" />
     <Platform Name="x86" />
   </Configurations>
-  <Project Path="VerveEngine/VerveEngine.vcxproj" />
+  <Project Path="VerveEngine/VerveEngine.vcxproj" Id="ece75aeb-11b9-4aae-9493-5cfe7b3e6d2a" />
 </Solution>
