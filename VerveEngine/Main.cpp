@@ -3,23 +3,56 @@
 #include<iostream>
 #include "Window.h"
 
+#include <glm/glm.hpp>
+#include <glm/gtc/matrix_transform.hpp>
+#include <glm/gtc/type_ptr.hpp>
+
 int main()
 {
 	float vertices[] = {
-	-0.5f, -0.5f, 0.0f,
-	 0.5f, -0.5f, 0.0f,
-	 0.0f,  0.5f, 0.0f
-	};
+		// Base (2 triangles)
+		// Position                 // Color
+		-0.5f, 0.0f, -0.5f,          1.0f, 0.0f, 0.0f,
+		 0.5f, 0.0f, -0.5f,          0.0f, 1.0f, 0.0f,
+		 0.5f, 0.0f,  0.5f,          0.0f, 0.0f, 1.0f,
 
+		-0.5f, 0.0f, -0.5f,          1.0f, 1.0f, 0.0f,
+		 0.5f, 0.0f,  0.5f,          1.0f, 0.0f, 1.0f,
+		-0.5f, 0.0f,  0.5f,          0.0f, 1.0f, 1.0f,
+
+		// Front face
+		-0.5f, 0.0f,  0.5f,          1.0f, 0.0f, 0.0f,
+		 0.5f, 0.0f,  0.5f,          0.0f, 1.0f, 0.0f,
+		 0.0f, 0.8f,  0.0f,          0.0f, 0.0f, 1.0f,
+
+		 // Right face
+		  0.5f, 0.0f,  0.5f,          1.0f, 0.5f, 0.0f,
+		  0.5f, 0.0f, -0.5f,          0.0f, 1.0f, 0.5f,
+		  0.0f, 0.8f,  0.0f,          1.0f, 0.0f, 1.0f,
+
+		  // Back face
+		   0.5f, 0.0f, -0.5f,          0.0f, 0.5f, 1.0f,
+		  -0.5f, 0.0f, -0.5f,          1.0f, 1.0f, 0.0f,
+		   0.0f, 0.8f,  0.0f,          1.0f, 0.0f, 0.0f,
+
+		   // Left face
+		   -0.5f, 0.0f, -0.5f,          0.5f, 0.0f, 1.0f,
+		   -0.5f, 0.0f,  0.5f,          0.0f, 1.0f, 1.0f,
+			0.0f, 0.8f,  0.0f,          1.0f, 0.5f, 0.0f
+	};
 	const char* vertexShader = R"(
 
 	#version 330 core
 	layout(location=0) in vec3 aPos;
+	layout(location=1) in vec3 aColor;
 	out vec4 vertexColor;
+	uniform mat4 model;
+	uniform mat4 projection;
+	uniform mat4 view;
 	void main()
 	{
-		gl_Position= vec4(aPos, 1.0);
-		vertexColor = vec4(0.5, 0.0,0.0, 1.0);
+		gl_Position = projection * view * model * vec4(aPos, 1.0);
+		vertexColor = vec4(aColor, 1.0);
 	}
 )";
 
@@ -35,6 +68,8 @@ int main()
 
 	auto _window = Window();
 
+	//glm::ortho(0.0f, 800.0f, 0.0f, 600.0f, 0.1f, 100.0f);
+
 	unsigned int shaderProgram, VS, FS;
 
 
@@ -46,7 +81,6 @@ int main()
 	int  success;
 	char infoLog[512];
 	glGetShaderiv(VS, GL_COMPILE_STATUS, &success);
-
 
 	if (!success)
 	{
@@ -82,6 +116,8 @@ int main()
 
 	glAttachShader(shaderProgram, VS);
 	glAttachShader(shaderProgram, FS);
+
+
 	glLinkProgram(shaderProgram);
 
 	unsigned int VAO, VBO;
@@ -94,17 +130,42 @@ int main()
 	glBindVertexArray(VAO);
 
 	glBufferData(GL_ARRAY_BUFFER, sizeof(vertices), &vertices, GL_STATIC_DRAW);
-	glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 3 * sizeof(float), (void*)0);
+	glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 6 * sizeof(float), (void*)0);
 	glEnableVertexAttribArray(0);
+
+	glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, 6*sizeof(float), (void*)(3*sizeof(float)));
+	glEnableVertexAttribArray(1);
+
+	glEnable(GL_DEPTH_TEST);
 
 	while (!glfwWindowShouldClose(_window.GetGlfwWindow()))
 	{
 		glClearColor(0.3f, 0.5f, 0.2f, 1.0);
-		glClear(GL_COLOR_BUFFER_BIT);
+		glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
 		glUseProgram(shaderProgram);
+
+		glm::mat4 model = glm::mat4(1.0f);
+		model = glm::rotate(model, (float)glfwGetTime() * glm::radians(50.0f), glm::vec3(0.0f, 1.0f, 0.0f));
+
+		glm::mat4 view = glm::mat4(1.0f);
+
+		view = glm::translate(view, glm::vec3(0.0f, -0.3f, -2.0f));
+
+		glm::mat4 projection;
+		projection = glm::perspective(glm::radians(45.0f), 800.0f / 600.0f, 0.1f, 100.0f);
+
+		int modelLoc = glGetUniformLocation(shaderProgram, "model");
+		glUniformMatrix4fv(modelLoc, 1, GL_FALSE, glm::value_ptr(model));
+
+		int viewLoc = glGetUniformLocation(shaderProgram, "view");
+		glUniformMatrix4fv(viewLoc, 1, GL_FALSE, glm::value_ptr(view));
+
+		int projectionLoc = glGetUniformLocation(shaderProgram, "projection");
+		glUniformMatrix4fv(projectionLoc, 1, GL_FALSE, glm::value_ptr(projection));
+
 		glBindVertexArray(VAO);
-		glDrawArrays(GL_TRIANGLES, 0, 3);
+		glDrawArrays(GL_TRIANGLES, 0, 18);
 
 		glfwSwapBuffers(_window.GetGlfwWindow());
 		glfwPollEvents();

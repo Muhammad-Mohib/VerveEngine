@@ -16,6 +16,7 @@ Window::Window()
 	}
 
 	glViewport(0, 0, Config::WindowWidth, Config::WindowHeight);
+
 }
 
 GLFWwindow* Window::GetGlfwWindow() const
