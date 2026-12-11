@@ -6,40 +6,49 @@
 #include <glm/glm.hpp>
 #include <glm/gtc/matrix_transform.hpp>
 #include <glm/gtc/type_ptr.hpp>
+#include "VAO.h"
+#include "EBO.h"
 
 int main()
 {
 	float vertices[] = {
-		// Base (2 triangles)
-		// Position                 // Color
-		-0.5f, 0.0f, -0.5f,          1.0f, 0.0f, 0.0f,
-		 0.5f, 0.0f, -0.5f,          0.0f, 1.0f, 0.0f,
-		 0.5f, 0.0f,  0.5f,          0.0f, 0.0f, 1.0f,
+		// Position              // Color
 
-		-0.5f, 0.0f, -0.5f,          1.0f, 1.0f, 0.0f,
-		 0.5f, 0.0f,  0.5f,          1.0f, 0.0f, 1.0f,
-		-0.5f, 0.0f,  0.5f,          0.0f, 1.0f, 1.0f,
+		// 0: Front-left
+		-0.5f, 0.0f,  0.5f,      1.0f, 0.0f, 0.0f,
+
+		// 1: Front-right
+		 0.5f, 0.0f,  0.5f,      0.0f, 1.0f, 0.0f,
+
+		 // 2: Back-right
+		  0.5f, 0.0f, -0.5f,      0.0f, 0.0f, 1.0f,
+
+		  // 3: Back-left
+		  -0.5f, 0.0f, -0.5f,      1.0f, 1.0f, 0.0f,
+
+		  // 4: Top
+		   0.0f, 0.8f,  0.0f,      1.0f, 0.0f, 1.0f
+	};
+
+	unsigned int indices[] = {
+
+		// Base
+		0, 1, 2,
+		0, 2, 3,
 
 		// Front face
-		-0.5f, 0.0f,  0.5f,          1.0f, 0.0f, 0.0f,
-		 0.5f, 0.0f,  0.5f,          0.0f, 1.0f, 0.0f,
-		 0.0f, 0.8f,  0.0f,          0.0f, 0.0f, 1.0f,
+		0, 1, 4,
 
-		 // Right face
-		  0.5f, 0.0f,  0.5f,          1.0f, 0.5f, 0.0f,
-		  0.5f, 0.0f, -0.5f,          0.0f, 1.0f, 0.5f,
-		  0.0f, 0.8f,  0.0f,          1.0f, 0.0f, 1.0f,
+		// Right face
+		1, 2, 4,
 
-		  // Back face
-		   0.5f, 0.0f, -0.5f,          0.0f, 0.5f, 1.0f,
-		  -0.5f, 0.0f, -0.5f,          1.0f, 1.0f, 0.0f,
-		   0.0f, 0.8f,  0.0f,          1.0f, 0.0f, 0.0f,
+		// Back face
+		2, 3, 4,
 
-		   // Left face
-		   -0.5f, 0.0f, -0.5f,          0.5f, 0.0f, 1.0f,
-		   -0.5f, 0.0f,  0.5f,          0.0f, 1.0f, 1.0f,
-			0.0f, 0.8f,  0.0f,          1.0f, 0.5f, 0.0f
+		// Left face
+		3, 0, 4
 	};
+
 	const char* vertexShader = R"(
 
 	#version 330 core
@@ -68,15 +77,12 @@ int main()
 
 	auto _window = Window();
 
-	//glm::ortho(0.0f, 800.0f, 0.0f, 600.0f, 0.1f, 100.0f);
-
 	unsigned int shaderProgram, VS, FS;
 
 
 	VS = glCreateShader(GL_VERTEX_SHADER);
 	glShaderSource(VS, 1, &vertexShader, NULL);
 	glCompileShader(VS);
-
 
 	int  success;
 	char infoLog[512];
@@ -117,26 +123,66 @@ int main()
 	glAttachShader(shaderProgram, VS);
 	glAttachShader(shaderProgram, FS);
 
-
 	glLinkProgram(shaderProgram);
 
-	unsigned int VAO, VBO;
+	VAO vao1;
+	vao1.Bind();
+	VBO vbo1;
+	vbo1.Bind();
 
+	EBO ebo1;
 
-	glGenBuffers(1, &VBO);
-	glBindBuffer(GL_ARRAY_BUFFER, VBO);
+	ebo1.Bind();
 
-	glGenVertexArrays(1, &VAO);
-	glBindVertexArray(VAO);
+	vbo1.Upload(vertices, sizeof(vertices));
 
-	glBufferData(GL_ARRAY_BUFFER, sizeof(vertices), &vertices, GL_STATIC_DRAW);
-	glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 6 * sizeof(float), (void*)0);
-	glEnableVertexAttribArray(0);
+	ebo1.Upload(indices, sizeof(indices));
 
-	glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, 6*sizeof(float), (void*)(3*sizeof(float)));
-	glEnableVertexAttribArray(1);
+	vao1.LinkVBO(vbo1, 0);
+
+	//unsigned int VAO, VBO;
+
+	//
+
+	//glGenBuffers(1, &VBO);
+	//glBindBuffer(GL_ARRAY_BUFFER, VBO);
+
+	//glGenVertexArrays(1, &VAO);
+	//glBindVertexArray(VAO);
+
+	//glBufferData(GL_ARRAY_BUFFER, sizeof(vertices), &vertices, GL_STATIC_DRAW);
+	//glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 6 * sizeof(float), (void*)0);
+	//glEnableVertexAttribArray(0);
+
+	//glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, 6*sizeof(float), (void*)(3*sizeof(float)));
+	//glEnableVertexAttribArray(1);
 
 	glEnable(GL_DEPTH_TEST);
+
+	//int totalFloats = sizeof(vertices) / sizeof(vertices[0]);
+
+	//for (int i = 0; i < totalFloats; i += 6)
+	//{
+	//	glm::vec4 apos(
+	//		vertices[i],
+	//		vertices[i + 1],
+	//		vertices[i + 2],
+	//		1.0f
+	//	);
+
+	//	auto x = projection * view * model * apos;
+
+	//	std::cout << "Clip: "
+	//		<< x.x << "  "
+	//		<< x.y << "  "
+	//		<< x.z << "  "
+	//		<< x.w << '\n';
+
+	//	std::cout << "NDC: "
+	//		<< x.x / x.w << "  "
+	//		<< x.y / x.w << "  "
+	//		<< x.z / x.w << "\n\n";
+	//}
 
 	while (!glfwWindowShouldClose(_window.GetGlfwWindow()))
 	{
@@ -145,12 +191,13 @@ int main()
 
 		glUseProgram(shaderProgram);
 
+
 		glm::mat4 model = glm::mat4(1.0f);
 		model = glm::rotate(model, (float)glfwGetTime() * glm::radians(50.0f), glm::vec3(0.0f, 1.0f, 0.0f));
 
 		glm::mat4 view = glm::mat4(1.0f);
 
-		view = glm::translate(view, glm::vec3(0.0f, -0.3f, -2.0f));
+		view = glm::translate(view, glm::vec3(0.0f, -0.0f, -2.0f));
 
 		glm::mat4 projection;
 		projection = glm::perspective(glm::radians(45.0f), 800.0f / 600.0f, 0.1f, 100.0f);
@@ -164,12 +211,15 @@ int main()
 		int projectionLoc = glGetUniformLocation(shaderProgram, "projection");
 		glUniformMatrix4fv(projectionLoc, 1, GL_FALSE, glm::value_ptr(projection));
 
-		glBindVertexArray(VAO);
-		glDrawArrays(GL_TRIANGLES, 0, 18);
+		vao1.Bind();
+		//glDrawArrays(GL_TRIANGLES, 0,
+		//	sizeof(vertices) / (6 * sizeof(float)));
+		glDrawElements(GL_TRIANGLES, 18, GL_UNSIGNED_INT, 0);
 
 		glfwSwapBuffers(_window.GetGlfwWindow());
 		glfwPollEvents();
 	}
+
 	glDeleteShader(VS);
 	glDeleteShader(FS);
 	glfwTerminate();
