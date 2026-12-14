@@ -21,6 +21,8 @@ namespace AssetPipeline
 		AssetType type;
 		uint32_t version;
 	};
+
+	AssetID GenerateAssetID();
 }
 
 

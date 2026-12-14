@@ -21,5 +21,8 @@
     <ClInclude Include="Types.h">
       <Filter>Include\Core</Filter>
     </ClInclude>
+    <ClInclude Include="Logger.h">
+      <Filter>Include\Core</Filter>
+    </ClInclude>
   </ItemGroup>
 </Project>
