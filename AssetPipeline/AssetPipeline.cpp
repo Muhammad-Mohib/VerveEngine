@@ -1,10 +1,21 @@
 #include "Logger.h"
+#include "Result.h"
+
 using namespace AssetPipeline;
+
+
+AssetPipeline::Result<int> Test()
+{
+	return AssetPipeline::Error{ "Code broke errored!" };
+}
 
 int main()
 {
-	AssetPipeline::Logger::Info("Hello world");
-	AssetPipeline::Logger::Warning("Video memory budget is exceeded, please increase it in config.");
-	AssetPipeline::Logger::Error("Asset serialization failed");
+	auto x = Test();
+	if (x.IsError())
+	{
+		std::cout << "Yes error" << x.GetError().Message;
+	}
+
 	return 0;
 }

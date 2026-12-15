@@ -24,5 +24,11 @@
     <ClInclude Include="Logger.h">
       <Filter>Include\Core</Filter>
     </ClInclude>
+    <ClInclude Include="Config.h">
+      <Filter>Include\Core</Filter>
+    </ClInclude>
+    <ClInclude Include="Result.h">
+      <Filter>Include\Core</Filter>
+    </ClInclude>
   </ItemGroup>
 </Project>

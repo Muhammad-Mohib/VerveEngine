@@ -142,7 +142,9 @@
     <ClCompile Include="AssetPipeline.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="Config.h" />
     <ClInclude Include="Logger.h" />
+    <ClInclude Include="Result.h" />
     <ClInclude Include="Types.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
