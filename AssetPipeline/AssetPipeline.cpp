@@ -1,8 +1,8 @@
 #include "Logger.h"
 #include "Result.h"
+#include "GLTFImporter.h"
 
 using namespace AssetPipeline;
-
 
 AssetPipeline::Result<int> Test()
 {
@@ -11,11 +11,12 @@ AssetPipeline::Result<int> Test()
 
 int main()
 {
-	auto x = Test();
-	if (x.IsError())
-	{
-		std::cout << "Yes error" << x.GetError().Message;
-	}
+	auto gltfImporter = GLTFImporter();
+
+	auto cont = ImportContext();
+	cont.SourceDirectory = "C:\\Users\\mohib\\source\\repos\\VerveEngine\\AssetPipeline";
+	cont.SourcePath = "Cube.gltf";
+	gltfImporter.Import(cont);
 
 	return 0;
 }

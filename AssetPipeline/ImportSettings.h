@@ -12,7 +12,6 @@ namespace AssetPipeline
 		bool importSkeletons = false;
 
 		bool flipUVs = false;
-		bool flipUVs = false;
 
 		float ScaleFactor = 1.0f;
 		uint32_t maxBoneInfluences = 4;

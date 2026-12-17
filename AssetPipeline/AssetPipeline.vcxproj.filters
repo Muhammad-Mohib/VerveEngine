@@ -29,7 +29,7 @@
     <Filter Include="Source Files\Import">
       <UniqueIdentifier>{e2ed20bc-d15f-49df-b6a2-eed5b88c8bb9}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Source Files\Import\NewFilter1">
+    <Filter Include="Source Files\Import\GLTF">
       <UniqueIdentifier>{5e3cae1a-0504-44be-a06c-4c3cdfa0caea}</UniqueIdentifier>
     </Filter>
   </ItemGroup>
@@ -39,6 +39,15 @@
     </ClCompile>
     <ClCompile Include="NodeIR.h">
       <Filter>Include\Scene</Filter>
+    </ClCompile>
+    <ClCompile Include="GLTFImporter.h">
+      <Filter>Source Files\Import\GLTF</Filter>
+    </ClCompile>
+    <ClCompile Include="GLTFImporter.cpp">
+      <Filter>Source Files\Import\GLTF</Filter>
+    </ClCompile>
+    <ClCompile Include="cgltf.cpp">
+      <Filter>Source Files\Import\GLTF</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -68,6 +77,9 @@
     </ClInclude>
     <ClInclude Include="ImportSettings.h">
       <Filter>Include\Import</Filter>
+    </ClInclude>
+    <ClInclude Include="cgltf.h">
+      <Filter>Source Files\Import\GLTF</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>
