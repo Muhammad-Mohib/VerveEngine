@@ -8,108 +8,89 @@ bool GLTFImporter::CanImport(const std::string& extension) const
 	return false;
 }
 
-AssetPipeline::Result<int> GLTFImporter::Import(const AssetPipeline::ImportContext& context)
+AssetPipeline::Result<SceneIR> GLTFImporter::Import(const AssetPipeline::ImportContext& context)
 {
 	cgltf_options opt = {};
 
 	cgltf_data* rawData = nullptr;
 
 	auto path = context.SourceDirectory / context.SourcePath;
+
+	SceneIR scene = SceneIR();
+
 	const cgltf_result parseResult = cgltf_parse_file(&opt, path.string().c_str(), &rawData);
 
 	if (parseResult != cgltf_result_success)
 	{
-		return -1;
+		return AssetPipeline::Error("glTF parse failed, cgltf code: " + std::to_string(parseResult));
 	}
 
 	std::unique_ptr<cgltf_data, decltype(&cgltf_free)> data(
 		rawData, &cgltf_free
 	);
 
-	const cgltf_result bufferResult = cgltf_load_buffers(&opt, rawData, "fred.gltf");
+	auto filename = context.SourcePath.string();
+
+	const cgltf_result bufferResult = cgltf_load_buffers(&opt, rawData, filename.c_str());
 
 	if (bufferResult != cgltf_result_success)
 	{
-		return -1;
+		return AssetPipeline::Error("glTF buffer result failed, cgltf code: " + std::to_string(bufferResult));
 	}
+
 
 	for (auto i = 0; i < rawData->meshes_count;++i)
 	{
 		auto mesh = rawData->meshes[i];
-
+		auto meshIR = MeshIR(); // Exceptions aren't handled right now. If it grows larger than the ram limit it would not be handled
 
 		for (auto primitive = 0;primitive < mesh.primitives_count; ++primitive )
 		{
-
+			AssetPipeline::Logger::Info("----------------------------");
+			AssetPipeline::Logger::Info("Vertices");
 			const cgltf_primitive& prim = mesh.primitives[primitive];
 			for (auto attr = 0; attr < prim.attributes_count; ++attr)
 			{
 				const cgltf_attribute& attribute = prim.attributes[attr];
-				const cgltf_accessor* acc = attribute.data;
-				const cgltf_size components = cgltf_num_components(acc->type);
-
-				for (auto attrData = 0;attrData < mesh.primitives[primitive].attributes[attr].data->count; ++attrData)
+				
+				if (attribute.type == cgltf_attribute_type_position)
 				{
-					float value[4]{};
-					cgltf_accessor_read_float(acc, attrData, value, components);
-					std::string line;
-					for (cgltf_size c = 0; c < components; ++c)
-						line += std::to_string(value[c]) + " ";
+					const cgltf_accessor* acc = attribute.data;
+					const cgltf_size components = cgltf_num_components(acc->type);
 
-					AssetPipeline::Logger::Info(line);
-
+					for (auto attrData = 0;attrData < mesh.primitives[primitive].attributes[attr].data->count; ++attrData)
+					{
+						float value[4]{};
+						cgltf_accessor_read_float(acc, attrData, value, components);
+						meshIR.Positions.emplace_back(glm::vec3(value[0], value[1], value[2]));
+					}
+				}
+				else
+				{
+					break;
 				}
 			}
 			
+			AssetPipeline::Logger::Info("----------------------------");
+			AssetPipeline::Logger::Info("Indices");
+
 			if (prim.indices)
 			{
 				for (auto i = 0;i+2 < prim.indices->count;i+=3)
 				{
-					AssetPipeline::Logger::Info(
-						std::to_string(cgltf_accessor_read_index(prim.indices, i)) + " " +
-						std::to_string(cgltf_accessor_read_index(prim.indices, i + 1)) + " " +
-						std::to_string(cgltf_accessor_read_index(prim.indices, i + 2)));
-
+					//AssetPipeline::Logger::Info(
+					//	std::to_string(cgltf_accessor_read_index(prim.indices, i)) + " " +
+					//	std::to_string(cgltf_accessor_read_index(prim.indices, i + 1)) + " " +
+					//	std::to_string(cgltf_accessor_read_index(prim.indices, i + 2)));
+					meshIR.Indices.emplace_back(cgltf_accessor_read_index(prim.indices, i));
+					meshIR.Indices.emplace_back(cgltf_accessor_read_index(prim.indices, i+1));
+					meshIR.Indices.emplace_back(cgltf_accessor_read_index(prim.indices, i+2));
 				}
 			}
 		
 		}
 
+		scene.Meshes.push_back(std::move(meshIR));
 	}
-
-
-	
-
-	//for (cgltf_size i = 0; i < data->meshes_count; ++i)
-	//{
-	//	const cgltf_mesh& mesh = data->meshes[i];
-	//	auto meshIR = MeshIR();
-	//	
-	//	for (cgltf_size j = 0;i < mesh.primitives_count; j++)
-	//	{
-	//		const auto primitive = mesh.primitives[j];
-
-	//		for (cgltf_size k = 0; k < primitive.attributes_count; ++k)
-	//		{
-	//			const cgltf_attribute& attribute = primitive.attributes[k];
-
-	//			if (attribute.type == cgltf_attribute_type_normal)
-	//			{
-	//				//const auto accessor = attribute.data;
-
-	//				//for (cgltf_size v = 0; v < accessor->count; v++)
-	//				//{
-	//				//	float normal[3];
-	//				//	cgltf_accessor_read_float(accessor, v, normal, 3);
-	//				//	meshIR.Normals.emplace_back(normal[0]);
-	//				//	meshIR.Normals.emplace_back(normal[1]);
-	//				//	meshIR.Normals.emplace_back(normal[2]);
-	//				//}
-	//			}
-	//		}
-	//	}
-
-	//	AssetPipeline::Logger::Info(mesh.name);
-	//}
-	return 1;
+	return scene;
 }
