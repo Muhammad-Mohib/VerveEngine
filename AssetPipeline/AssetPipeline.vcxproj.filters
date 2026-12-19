@@ -32,6 +32,9 @@
     <Filter Include="Source Files\Import\GLTF">
       <UniqueIdentifier>{5e3cae1a-0504-44be-a06c-4c3cdfa0caea}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Include\AssetCooking">
+      <UniqueIdentifier>{52403af7-7c03-4f8a-9751-131672615829}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="AssetPipeline.cpp">
@@ -80,6 +83,12 @@
     </ClInclude>
     <ClInclude Include="cgltf.h">
       <Filter>Source Files\Import\GLTF</Filter>
+    </ClInclude>
+    <ClInclude Include="AssetCooker.h">
+      <Filter>Include\AssetCooking</Filter>
+    </ClInclude>
+    <ClInclude Include="CookedMesh.h">
+      <Filter>Include\AssetCooking</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>

@@ -148,8 +148,10 @@
     <ClCompile Include="NodeIR.h" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="AssetCooker.h" />
     <ClInclude Include="cgltf.h" />
     <ClInclude Include="Config.h" />
+    <ClInclude Include="CookedMesh.h" />
     <ClInclude Include="IAssetImporter.h" />
     <ClInclude Include="ImportContext.h" />
     <ClInclude Include="ImportSettings.h" />
