@@ -35,6 +35,9 @@
     <Filter Include="Include\AssetCooking">
       <UniqueIdentifier>{52403af7-7c03-4f8a-9751-131672615829}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Shared">
+      <UniqueIdentifier>{7d8defda-7386-4a95-a54b-c5c150cda067}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="AssetPipeline.cpp">
@@ -51,6 +54,12 @@
     </ClCompile>
     <ClCompile Include="cgltf.cpp">
       <Filter>Source Files\Import\GLTF</Filter>
+    </ClCompile>
+    <ClCompile Include="AssetCooker.cpp">
+      <Filter>Include\AssetCooking</Filter>
+    </ClCompile>
+    <ClCompile Include="AssetWriter.cpp">
+      <Filter>Include\Serialization</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -87,8 +96,17 @@
     <ClInclude Include="AssetCooker.h">
       <Filter>Include\AssetCooking</Filter>
     </ClInclude>
-    <ClInclude Include="CookedMesh.h">
-      <Filter>Include\AssetCooking</Filter>
+    <ClInclude Include="Vertex.h">
+      <Filter>Shared</Filter>
+    </ClInclude>
+    <ClInclude Include="MeshHeader.h">
+      <Filter>Include\Serialization</Filter>
+    </ClInclude>
+    <ClInclude Include="MeshData.h">
+      <Filter>Include\Serialization</Filter>
+    </ClInclude>
+    <ClInclude Include="AssetWriter.h">
+      <Filter>Include\Serialization</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>

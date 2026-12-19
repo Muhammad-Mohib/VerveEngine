@@ -141,7 +141,9 @@
     </Manifest>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClCompile Include="AssetCooker.cpp" />
     <ClCompile Include="AssetPipeline.cpp" />
+    <ClCompile Include="AssetWriter.cpp" />
     <ClCompile Include="cgltf.cpp" />
     <ClCompile Include="GLTFImporter.cpp" />
     <ClCompile Include="GLTFImporter.h" />
@@ -149,17 +151,20 @@
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="AssetCooker.h" />
+    <ClInclude Include="AssetWriter.h" />
     <ClInclude Include="cgltf.h" />
     <ClInclude Include="Config.h" />
-    <ClInclude Include="CookedMesh.h" />
     <ClInclude Include="IAssetImporter.h" />
     <ClInclude Include="ImportContext.h" />
     <ClInclude Include="ImportSettings.h" />
     <ClInclude Include="Logger.h" />
+    <ClInclude Include="MeshData.h" />
+    <ClInclude Include="MeshHeader.h" />
     <ClInclude Include="MeshIR.h" />
     <ClInclude Include="Result.h" />
     <ClInclude Include="SceneIR.h" />
     <ClInclude Include="Types.h" />
+    <ClInclude Include="Vertex.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
