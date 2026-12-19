@@ -142,6 +142,7 @@
     </Manifest>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClCompile Include="AssetReader.cpp" />
     <ClCompile Include="Config.h" />
     <ClCompile Include="D:\GraphicsStuff\LawnGL\Includes\GLAD\glad.c" />
     <ClCompile Include="EBO.cpp" />
@@ -151,6 +152,7 @@
     <ClCompile Include="Window.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="AssetReader.h" />
     <ClInclude Include="EBO.h" />
     <ClInclude Include="VAO.h" />
     <ClInclude Include="VBO.h" />

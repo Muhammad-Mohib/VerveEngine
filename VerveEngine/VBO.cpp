@@ -5,10 +5,10 @@ VBO::VBO()
 	glGenBuffers(1, &ID);
 }
 
-void VBO::Upload(const GLfloat* vertices, GLsizeiptr size)
+void VBO::Upload(const std::vector<Vertex>& vertices, GLsizeiptr size)
 {
 	glBindBuffer(GL_ARRAY_BUFFER, ID);
-	glBufferData(GL_ARRAY_BUFFER, size, vertices, GL_STATIC_DRAW);
+	glBufferData(GL_ARRAY_BUFFER, size, vertices.data(), GL_STATIC_DRAW);
 }
 
 void VBO::Bind()

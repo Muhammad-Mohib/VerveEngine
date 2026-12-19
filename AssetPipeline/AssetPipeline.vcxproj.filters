@@ -99,12 +99,6 @@
     <ClInclude Include="Vertex.h">
       <Filter>Shared</Filter>
     </ClInclude>
-    <ClInclude Include="MeshHeader.h">
-      <Filter>Include\Serialization</Filter>
-    </ClInclude>
-    <ClInclude Include="MeshData.h">
-      <Filter>Include\Serialization</Filter>
-    </ClInclude>
     <ClInclude Include="AssetWriter.h">
       <Filter>Include\Serialization</Filter>
     </ClInclude>

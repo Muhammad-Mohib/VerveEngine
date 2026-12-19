@@ -158,8 +158,6 @@
     <ClInclude Include="ImportContext.h" />
     <ClInclude Include="ImportSettings.h" />
     <ClInclude Include="Logger.h" />
-    <ClInclude Include="MeshData.h" />
-    <ClInclude Include="MeshHeader.h" />
     <ClInclude Include="MeshIR.h" />
     <ClInclude Include="Result.h" />
     <ClInclude Include="SceneIR.h" />

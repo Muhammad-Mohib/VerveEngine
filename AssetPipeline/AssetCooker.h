@@ -1,8 +1,8 @@
 #pragma once
 #include "Result.h"
 #include "MeshIR.h"
-#include "MeshData.h"
-#include "MeshHeader.h"
+#include "../Shared/MeshData.h"
+#include "../Shared/MeshHeader.h"
 
 namespace AssetPipeline
 {
@@ -14,6 +14,6 @@ namespace AssetPipeline
 	class AssetCooker
 	{
 	public:
-		static Result<CookedMesh> CookMesh(MeshIR& Mesh);
+		static Result<CookedMesh> CookMesh(const std::vector<MeshIR>& Mesh);
 	};
 }

@@ -12,12 +12,12 @@ int main()
 	auto gltfImporter = GLTFImporter();
 	auto ctx = ImportContext();
 	ctx.SourceDirectory = "C:\\Users\\mohib\\source\\repos\\VerveEngine\\AssetPipeline";
-	ctx.SourcePath = "ImporterTestingModel.gltf";
+	ctx.SourcePath = "Cube.gltf";
 	auto result = gltfImporter.Import(ctx);
 	auto data = result.Value();
-	auto MeshOne = data.Meshes[0];
-	auto MeshCooked = AssetPipeline::AssetCooker::CookMesh(MeshOne);
-	AssetPipeline::AssetWriter::WriteMesh(MeshCooked.Value(), ctx.SourceDirectory, "VERVE_TEST1.meshbin");
+	
+	auto MeshCooked = AssetPipeline::AssetCooker::CookMesh(data.Meshes);
+	AssetPipeline::AssetWriter::WriteMesh(MeshCooked.Value(), ctx.SourceDirectory, "VERVE_TEST2.meshbin");
 
 	return 0;
 }

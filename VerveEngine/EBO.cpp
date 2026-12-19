@@ -1,14 +1,13 @@
 #include "EBO.h"
-
 EBO::EBO()
 {
 	glGenBuffers(1, &ID);;
 }
 
-void EBO::Upload(const GLuint* indices, GLsizeiptr size)
+void EBO::Upload(const std::vector<uint16_t>& indices, GLsizeiptr size)
 {
 	glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, ID);
-	glBufferData(GL_ELEMENT_ARRAY_BUFFER, size, indices, GL_STATIC_DRAW);
+	glBufferData(GL_ELEMENT_ARRAY_BUFFER, size, indices.data(), GL_STATIC_DRAW);
 }
 
 void EBO::Bind()

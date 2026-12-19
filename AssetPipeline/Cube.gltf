@@ -15,12 +15,17 @@
 	"nodes":[
 		{
 			"mesh":0,
-			"name":"Cube"
+			"name":"Cone",
+			"translation":[
+				0,
+				5.382416248321533,
+				0
+			]
 		}
 	],
 	"meshes":[
 		{
-			"name":"Cube.002",
+			"name":"Cone",
 			"primitives":[
 				{
 					"attributes":{
@@ -37,67 +42,67 @@
 		{
 			"bufferView":0,
 			"componentType":5126,
-			"count":24,
+			"count":530,
 			"max":[
-				1,
-				1,
-				1
+				4.693253040313721,
+				1.5708897113800049,
+				4.693253040313721
 			],
 			"min":[
-				-1,
-				-1,
-				-1
+				-4.693253040313721,
+				-12.880428314208984,
+				-4.693253040313721
 			],
 			"type":"VEC3"
 		},
 		{
 			"bufferView":1,
 			"componentType":5126,
-			"count":24,
+			"count":530,
 			"type":"VEC3"
 		},
 		{
 			"bufferView":2,
 			"componentType":5126,
-			"count":24,
+			"count":530,
 			"type":"VEC2"
 		},
 		{
 			"bufferView":3,
 			"componentType":5123,
-			"count":36,
+			"count":1014,
 			"type":"SCALAR"
 		}
 	],
 	"bufferViews":[
 		{
 			"buffer":0,
-			"byteLength":288,
+			"byteLength":6360,
 			"byteOffset":0,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":288,
-			"byteOffset":288,
+			"byteLength":6360,
+			"byteOffset":6360,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":192,
-			"byteOffset":576,
+			"byteLength":4240,
+			"byteOffset":12720,
 			"target":34962
 		},
 		{
 			"buffer":0,
-			"byteLength":72,
-			"byteOffset":768,
+			"byteLength":2028,
+			"byteOffset":16960,
 			"target":34963
 		}
 	],
 	"buffers":[
 		{
-			"byteLength":840,
+			"byteLength":18988,
 			"uri":"Cube.bin"
 		}
 	]

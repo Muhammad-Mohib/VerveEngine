@@ -7,7 +7,10 @@ namespace AssetPipeline
 	{
 		std::filesystem::path Path = Directory / Filename;
 		std::ofstream file(Path, std::ios::binary);
+
 		file.write((const char*)&Mesh.meshHeader, sizeof(Mesh.meshHeader));
+
+		file.write((const char*)Mesh.meshData.SubMeshes.data(), Mesh.meshData.SubMeshes.size() * sizeof(SubMesh));
 		file.write((const char*)Mesh.meshData.Vertices.data(), Mesh.meshData.Vertices.size() * sizeof(Vertex));
 		file.write((const char*)Mesh.meshData.Indices.data(), Mesh.meshData.Indices.size() * sizeof(Mesh.meshData.Indices[0]));
 	}

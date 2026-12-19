@@ -8,4 +8,5 @@ struct MeshHeader
 	uint8_t VertexSize;
 	uint32_t VerticesCount;
 	uint32_t IndicesCount;
+	uint32_t SubMeshCount;
 };

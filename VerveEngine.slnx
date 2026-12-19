@@ -3,7 +3,6 @@
     <Platform Name="x64" />
     <Platform Name="x86" />
   </Configurations>
-  <Folder Name="/EngineTools/" />
   <Project Path="AssetPipeline/AssetPipeline.vcxproj" Id="8d574337-55ec-4f98-9c5a-fcf83fa1ec0e" />
   <Project Path="VerveEngine/VerveEngine.vcxproj" Id="ece75aeb-11b9-4aae-9493-5cfe7b3e6d2a" />
 </Solution>
