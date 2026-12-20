@@ -4,7 +4,7 @@
 class Normal
 {
 public:
-	float Value;
+	float nx,ny,nz;
 };
 
 class UV
@@ -12,13 +12,14 @@ class UV
 public:
 	float x;
 	float y;
-	float z;
 };
 
 class Vertex
 {
 public:
 	float Position[3];
-	//Normal Normals[3];
-	//UV UVs;
+	Normal Normals;
+	UV UVs;
 };
+
+static_assert(sizeof(Vertex) == 32);

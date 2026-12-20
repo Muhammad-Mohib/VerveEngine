@@ -19,21 +19,28 @@ int main()
 
 	#version 330 core
 	layout(location=0) in vec3 aPos;
+	layout(location=1) in vec3 aNormal;
 	uniform mat4 model;
 	uniform mat4 projection;
 	uniform mat4 view;
+	out vec3 Normal; 
 	void main()
 	{
 		gl_Position = projection * view * model * vec4(aPos, 1.0);
+		Normal = mat3(model) * aNormal;
 	}
 )";
 
 	const char* fragmentShader = R"(
 	#version 330 core
+	in vec3 Normal;
 	out vec4 FragColor;
 	void main()
 	{	
-		FragColor = vec4(1.0, 0.3, 0.4,1.0);
+		vec3 lightDir = normalize(vec3(0.4,0.6,0.7));
+		float light = max(dot(normalize(Normal), lightDir), 0.0);
+		vec3 color = vec3(1.0,0.3,0.4);
+		FragColor = vec4(color * (0.2 + 0.8* light),1.0);
 	}
 	)";
 
@@ -171,7 +178,7 @@ int main()
 
 		glm::mat4 view = glm::mat4(1.0f);
 
-		view = glm::translate(view, glm::vec3(0.0f, -0.5f, -5.0f));
+		view = glm::translate(view, glm::vec3(0.0f, -0.5f, -3.0f));
 
 		glm::mat4 projection;
 		projection = glm::perspective(glm::radians(45.0f), (float)Config::WindowWidth / (float)Config::WindowHeight, 0.1f, 100.0f);

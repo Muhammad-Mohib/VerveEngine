@@ -25,6 +25,13 @@ void VAO::LinkVBO(VBO& VBO, GLuint layout)
 		(void*)offsetof(Vertex, Position)
 	);
 
+	glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, sizeof(Vertex), (void*)12);
+	glEnableVertexAttribArray(1);
+
+
+	glVertexAttribPointer(2, 2, GL_FLOAT, GL_FALSE, sizeof(Vertex), (void*)24);
+	glEnableVertexAttribArray(2);
+
 	glEnableVertexAttribArray(layout);
 
 	VBO.Unbind();

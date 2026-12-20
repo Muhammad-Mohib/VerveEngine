@@ -52,12 +52,14 @@ AssetPipeline::Result<SceneIR> GLTFImporter::Import(const AssetPipeline::ImportC
 		float m[16];
 		cgltf_node_transform_world(&node, m);
 		const glm::mat4 world = glm::make_mat4(m);
+		const glm::mat3 normalMatrix = glm::transpose(glm::inverse(glm::mat3(world)));
 
 		for (cgltf_size primitive = 0;primitive < node.mesh->primitives_count; ++primitive )
 		{
 			//AssetPipeline::Logger::Info("----------------------------");
 			//AssetPipeline::Logger::Info("Vertices");
 			const cgltf_primitive& prim = node.mesh->primitives[primitive];
+
 
 			for (auto attr = 0; attr < prim.attributes_count; ++attr)
 			{
@@ -72,6 +74,28 @@ AssetPipeline::Result<SceneIR> GLTFImporter::Import(const AssetPipeline::ImportC
 						float value[3]{};
 						cgltf_accessor_read_float(acc, attrData, value, 3);
 						meshIR.Positions.emplace_back(world * glm::vec4(value[0], value[1], value[2], 1.0f));
+					}
+				}
+				else if (attribute.type == cgltf_attribute_type_texcoord && attribute.index == 0)
+				{
+					const cgltf_accessor* acc = attribute.data;
+
+					for (auto a=0;a<acc->count;++a)
+					{
+						float value[2]{};
+						cgltf_accessor_read_float(acc, a, value, 2);
+						meshIR.UVs.emplace_back(glm::vec2(value[0], value[1]));
+					}
+					//AssetPipeline::Logger::Info("----------------------------");
+				}
+				else if (attribute.type == cgltf_attribute_type_normal)
+				{
+					const cgltf_accessor* acc = attribute.data;
+					for (auto n = 0;n < acc->count;++n)
+					{
+						float value[3]{};
+						cgltf_accessor_read_float(acc, n, value, 3);
+						meshIR.Normals.emplace_back(glm::normalize(normalMatrix * glm::vec3(value[0], value[1], value[2])));
 					}
 				}
 				else
