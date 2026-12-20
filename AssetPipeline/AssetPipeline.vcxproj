@@ -161,6 +161,7 @@
     <ClInclude Include="MeshIR.h" />
     <ClInclude Include="Result.h" />
     <ClInclude Include="SceneIR.h" />
+    <ClInclude Include="SkeletonIR.h" />
     <ClInclude Include="Types.h" />
     <ClInclude Include="Vertex.h" />
   </ItemGroup>

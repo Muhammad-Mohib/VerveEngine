@@ -14,6 +14,8 @@ struct MeshIR
 
 	std::vector<uint32_t> Indices;
 
+	std::vector<glm::uvec4> Joints;
+	std::vector<glm::vec4>  Weights;
 	//std::vector<SkinInfluence> SkinWeights;
 	//std::vector<SubmeshIR> Submeshes;
 	//BoundingBox Bounds;

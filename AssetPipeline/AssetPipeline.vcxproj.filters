@@ -102,5 +102,8 @@
     <ClInclude Include="AssetWriter.h">
       <Filter>Include\Serialization</Filter>
     </ClInclude>
+    <ClInclude Include="SkeletonIR.h">
+      <Filter>Include\Scene</Filter>
+    </ClInclude>
   </ItemGroup>
 </Project>
