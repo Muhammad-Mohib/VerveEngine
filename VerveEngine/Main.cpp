@@ -171,7 +171,7 @@ int main()
 
 		glm::mat4 view = glm::mat4(1.0f);
 
-		view = glm::translate(view, glm::vec3(0.0f, -1.5f, -40.0f));
+		view = glm::translate(view, glm::vec3(0.0f, -0.5f, -5.0f));
 
 		glm::mat4 projection;
 		projection = glm::perspective(glm::radians(45.0f), (float)Config::WindowWidth / (float)Config::WindowHeight, 0.1f, 100.0f);
