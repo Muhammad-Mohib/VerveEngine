@@ -12,7 +12,7 @@ int main()
 	auto gltfImporter = GLTFImporter();
 	auto ctx = ImportContext();
 	ctx.SourceDirectory = "C:\\Users\\mohib\\source\\repos\\VerveEngine\\AssetPipeline";
-	ctx.SourcePath = "big_monkey.gltf";
+	ctx.SourcePath = "fred.gltf";
 	auto result = gltfImporter.Import(ctx);
 	auto data = result.Value();
 	

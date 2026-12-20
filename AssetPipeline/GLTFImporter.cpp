@@ -51,7 +51,7 @@ AssetPipeline::Result<SceneIR> GLTFImporter::Import(const AssetPipeline::ImportC
 		
 		float m[16];
 		cgltf_node_transform_world(&node, m);
-		const glm::mat4 world = glm::make_mat4(m);
+		const glm::mat4 world = node.skin ? glm::mat4(1.0f) : glm::make_mat4(m);
 		const glm::mat3 normalMatrix = glm::transpose(glm::inverse(glm::mat3(world)));
 
 		for (cgltf_size primitive = 0;primitive < node.mesh->primitives_count; ++primitive )
@@ -59,7 +59,6 @@ AssetPipeline::Result<SceneIR> GLTFImporter::Import(const AssetPipeline::ImportC
 			//AssetPipeline::Logger::Info("----------------------------");
 			//AssetPipeline::Logger::Info("Vertices");
 			const cgltf_primitive& prim = node.mesh->primitives[primitive];
-
 
 			for (auto attr = 0; attr < prim.attributes_count; ++attr)
 			{
