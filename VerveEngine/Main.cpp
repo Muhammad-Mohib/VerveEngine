@@ -6,13 +6,14 @@
 #include <glm/glm.hpp>
 #include <glm/gtc/matrix_transform.hpp>
 #include <glm/gtc/type_ptr.hpp>
+#include<vector>
+
 #include "VAO.h"
 #include "EBO.h"
 #include "Config.h"
 #include "AssetReader.h"
-#define GL_CHECK(where) \
-	for (GLenum e; (e = glGetError()) != GL_NO_ERROR; ) \
-		std::cerr << "GL error " << e << " at " << where << "\n";
+#include "Pose.h"
+
 int main()
 {
 	AssetReader assetReader;
@@ -22,14 +23,30 @@ int main()
 	#version 330 core
 	layout(location=0) in vec3 aPos;
 	layout(location=1) in vec3 aNormal;
+	layout(location=2) in vec2 aUVs;
+	layout(location=3) in uvec4 aJoints;
+	layout(location=4) in vec4 aWeights;
 	uniform mat4 model;
 	uniform mat4 projection;
 	uniform mat4 view;
+	
+	const int MAX_BONES = 64;
+	uniform mat4 uBones[MAX_BONES];
+	uniform bool uSkinned;
+
 	out vec3 Normal; 
 	void main()
 	{
-		gl_Position = projection * view * model * vec4(aPos, 1.0);
-		Normal = mat3(model) * aNormal;
+		mat4 skin = mat4(1.0);
+		if(uSkinned)
+		{
+			skin = aWeights.x * uBones[aJoints.x]
+		     + aWeights.y * uBones[aJoints.y]
+		     + aWeights.z * uBones[aJoints.z]
+		     + aWeights.w * uBones[aJoints.w];
+		}
+		gl_Position = projection * view * model * skin * vec4(aPos, 1.0);
+		Normal = mat3(model) * mat3(skin) * aNormal;
 	}
 )";
 
@@ -87,16 +104,20 @@ int main()
 		std::cout << "Frag compiled \n";
 	}
 
-
 	auto assetImportedOne = assetReader.ReadMeshBin("C:\\Users\\mohib\\source\\repos\\VerveEngine\\AssetPipeline\\VERVE_TEST2.meshbin");
-	auto skel = assetReader.ReadSkelBin("C:\\Users\\mohib\\source\\repos\\VerveEngine\\AssetPipeline\\VERVE_TEST2.skelbin");
+	auto skeleton = assetReader.ReadSkelBin("C:\\Users\\mohib\\source\\repos\\VerveEngine\\AssetPipeline\\VERVE_TEST2.skelbin");
+
+	const bool skinned = !skeleton.joints.empty() && skeleton.joints.size() <= 64;
+	if (!skeleton.joints.empty() && !skinned)
+		std::cerr << "Too many bones for the shader\n";
+
+	std::vector<JointPose> bindPose = Pose::BindPose(skeleton);
 	shaderProgram = glCreateProgram();
 
 	glAttachShader(shaderProgram, VS);
 	glAttachShader(shaderProgram, FS);
 
 	glLinkProgram(shaderProgram);
-	GL_CHECK("before setup");
 	VAO vao1;
 	vao1.Bind();
 	VBO vbo1;
@@ -119,7 +140,7 @@ int main()
 	ebo1.Bind();
 
 	ebo1.Upload(assetImportedOne.meshData.Indices, assetImportedOne.meshData.Indices.size() * sizeof(assetImportedOne.meshData.Indices[0]));
-	GL_CHECK("ebo upload");
+
 
 	//unsigned int VAO, VBO;
 
@@ -213,6 +234,18 @@ int main()
 
 		int projectionLoc = glGetUniformLocation(shaderProgram, "projection");
 		glUniformMatrix4fv(projectionLoc, 1, GL_FALSE, glm::value_ptr(projection));
+
+		if (skinned)
+		{
+			std::vector<JointPose> pose = bindPose;
+
+			pose[13].Rotation = pose[13].Rotation * glm::angleAxis(std::sin((float)glfwGetTime()) * 0.8f, glm::vec3(0.0f, 0.0f, 1.0f));
+
+			std::vector<glm::mat4> skin = Pose::ComputeSkinMatrices(skeleton, pose);
+
+			glUniformMatrix4fv(glGetUniformLocation(shaderProgram, "uBones"), (GLsizei)skin.size(), GL_FALSE, glm::value_ptr(skin[0]));
+		}
+		glUniform1i(glGetUniformLocation(shaderProgram, "uSkinned"), skinned ? 1 : 0);
 
 		vao1.Bind();
 		//glDrawArrays(GL_TRIANGLES, 0,

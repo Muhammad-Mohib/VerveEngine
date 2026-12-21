@@ -14,7 +14,8 @@ struct JointPose
 
 class Pose
 {
-	std::vector<JointPose> BindPose(const SkeletonBin& skeleton);
-	std::vector<glm::mat4> ComputeSkinMatrices(const SkeletonBin& skeleton, std::vector<JointPose>& pose);
+public:
+	static std::vector<JointPose> BindPose(const SkeletonBin& skeleton);
+	static std::vector<glm::mat4> ComputeSkinMatrices(const SkeletonBin& skeleton, std::vector<JointPose>& pose);
 };
 

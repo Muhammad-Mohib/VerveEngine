@@ -1,6 +1,6 @@
 #include "Pose.h"
 
-std::vector<JointPose> BindPose(const SkeletonBin& skeleton)
+std::vector<JointPose> Pose::BindPose(const SkeletonBin& skeleton)
 {
 	std::vector<JointPose> pose;
 	pose.reserve(skeleton.joints.size());
