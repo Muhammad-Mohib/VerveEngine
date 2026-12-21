@@ -16,6 +16,9 @@
     <Filter Include="AssetSystem">
       <UniqueIdentifier>{c800db2b-bbb1-48fb-8904-f9c3203ea987}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Animation">
+      <UniqueIdentifier>{e07cb23c-5a20-4c19-b8ac-91733d76cf82}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Main.cpp">
@@ -42,6 +45,9 @@
     <ClCompile Include="AssetReader.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="Pose.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Window.h">
@@ -58,6 +64,9 @@
     </ClInclude>
     <ClInclude Include="AssetReader.h">
       <Filter>AssetSystem</Filter>
+    </ClInclude>
+    <ClInclude Include="Pose.h">
+      <Filter>Header Files</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>

@@ -9,7 +9,8 @@ public:
 	GLuint ID;
 	VAO();
 
-	void LinkVBO(VBO& VBO, GLuint layout);
+	void LinkVBO(VBO& VBO, GLuint layout, GLsizei stride);
+	void LinkSkinned(VBO& vbo);
 	void Bind();
 	void Unbind();
 	void Delete();

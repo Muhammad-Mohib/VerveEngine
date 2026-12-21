@@ -9,8 +9,8 @@ class VBO
 public:
 	GLuint ID;
 	VBO();
-
-	void Upload(const std::vector<Vertex>& vertices, GLsizeiptr size);
+	template <typename T>
+	void Upload(const std::vector<T>& vertices, GLsizeiptr size);
 
 
 	void Bind();

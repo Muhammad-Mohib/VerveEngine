@@ -10,7 +10,9 @@
 #include "EBO.h"
 #include "Config.h"
 #include "AssetReader.h"
-
+#define GL_CHECK(where) \
+	for (GLenum e; (e = glGetError()) != GL_NO_ERROR; ) \
+		std::cerr << "GL error " << e << " at " << where << "\n";
 int main()
 {
 	AssetReader assetReader;
@@ -87,14 +89,14 @@ int main()
 
 
 	auto assetImportedOne = assetReader.ReadMeshBin("C:\\Users\\mohib\\source\\repos\\VerveEngine\\AssetPipeline\\VERVE_TEST2.meshbin");
-
+	auto skel = assetReader.ReadSkelBin("C:\\Users\\mohib\\source\\repos\\VerveEngine\\AssetPipeline\\VERVE_TEST2.skelbin");
 	shaderProgram = glCreateProgram();
 
 	glAttachShader(shaderProgram, VS);
 	glAttachShader(shaderProgram, FS);
 
 	glLinkProgram(shaderProgram);
-
+	GL_CHECK("before setup");
 	VAO vao1;
 	vao1.Bind();
 	VBO vbo1;
@@ -102,13 +104,22 @@ int main()
 	EBO ebo1;
 
 	vbo1.Bind();
-	vbo1.Upload(assetImportedOne.meshData.Vertices, assetImportedOne.meshData.Vertices.size() * sizeof(Vertex));
+
+	if (!assetImportedOne.meshData.SkinnedVertices.empty())
+	{
+		vbo1.Upload(assetImportedOne.meshData.SkinnedVertices, assetImportedOne.meshData.SkinnedVertices.size() * sizeof(SkinnedVertex));
+		vao1.LinkSkinned(vbo1);
+	}
+	else
+	{
+		vbo1.Upload(assetImportedOne.meshData.Vertices, assetImportedOne.meshData.Vertices.size() * sizeof(Vertex));
+		vao1.LinkVBO(vbo1,0, sizeof(Vertex));
+	}
 
 	ebo1.Bind();
 
 	ebo1.Upload(assetImportedOne.meshData.Indices, assetImportedOne.meshData.Indices.size() * sizeof(assetImportedOne.meshData.Indices[0]));
-
-	vao1.LinkVBO(vbo1, 0);
+	GL_CHECK("ebo upload");
 
 	//unsigned int VAO, VBO;
 
@@ -161,11 +172,22 @@ int main()
 
 	for (auto index : assetImportedOne.meshData.Indices)
 	{
-		if (index >= assetImportedOne.meshData.Vertices.size())
+		if (assetImportedOne.meshData.SkinnedVertices.empty())
 		{
-			std::cout << "INVALID INDEX: " << index << std::endl;
+			if (index >= assetImportedOne.meshData.Vertices.size())
+			{
+				std::cout << "INVALID INDEX: " << index << std::endl;
+			}
+		}
+		else
+		{
+			if (index >= assetImportedOne.meshData.SkinnedVertices.size())
+			{
+				std::cout << "INVALID INDEX: " << index << std::endl;
+			}
 		}
 	}
+
 	while (!glfwWindowShouldClose(_window.GetGlfwWindow()))
 	{
 		glClearColor(0.3f, 0.5f, 0.2f, 1.0);

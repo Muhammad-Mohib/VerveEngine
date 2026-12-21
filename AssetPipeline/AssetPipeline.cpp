@@ -16,8 +16,24 @@ int main()
 	auto result = gltfImporter.Import(ctx);
 	auto data = result.Value();
 	
-	auto MeshCooked = AssetPipeline::AssetCooker::CookMesh(data.Meshes);
+	auto MeshCooked = AssetPipeline::AssetCooker::CookMesh(data.Meshes, data.Skeleton.Joints.size());
+
+	if (MeshCooked.IsError())
+	{
+		AssetPipeline::Logger::Info(MeshCooked.GetError().Message);
+		return 1;
+	}
+
 	AssetPipeline::AssetWriter::WriteMesh(MeshCooked.Value(), ctx.SourceDirectory, "VERVE_TEST2.meshbin");
 
+	if (!data.Skeleton.Joints.empty())
+	{
+		auto skeletonCooked = AssetPipeline::AssetCooker::CookSkeleton(data.Skeleton);
+		if (skeletonCooked.IsError())
+			AssetPipeline::Logger::Info(skeletonCooked.GetError().Message);
+		else
+			AssetPipeline::AssetWriter::WriteSkeleton(skeletonCooked.Value(), ctx.SourceDirectory, "VERVE_TEST2.skelbin");
+
+	}
 	return 0;
 }

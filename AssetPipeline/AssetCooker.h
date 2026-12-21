@@ -3,6 +3,9 @@
 #include "MeshIR.h"
 #include "../Shared/MeshData.h"
 #include "../Shared/MeshHeader.h"
+#include "../Shared/SkeletonHeader.h"
+#include "../Shared/SkinnedVertex.h"
+#include "SkeletonIR.h"
 
 namespace AssetPipeline
 {
@@ -11,9 +14,16 @@ namespace AssetPipeline
 		MeshData meshData;
 	};
 
+	struct CookedSkeleton
+	{
+		SkeletonHeader header;
+		std::vector<JointData> joints;
+	};
+
 	class AssetCooker
 	{
 	public:
-		static Result<CookedMesh> CookMesh(const std::vector<MeshIR>& Mesh);
+		static Result<CookedSkeleton> CookSkeleton(const SkeletonIR& skeleton);
+		static Result<CookedMesh> CookMesh(const std::vector<MeshIR>& Mesh, size_t jointCount);
 	};
 }

@@ -105,5 +105,11 @@
     <ClInclude Include="SkeletonIR.h">
       <Filter>Include\Scene</Filter>
     </ClInclude>
+    <ClInclude Include="CookedSkeleton.h">
+      <Filter>Include\AssetCooking</Filter>
+    </ClInclude>
+    <ClInclude Include="VertexHelper.h">
+      <Filter>Include\AssetCooking</Filter>
+    </ClInclude>
   </ItemGroup>
 </Project>

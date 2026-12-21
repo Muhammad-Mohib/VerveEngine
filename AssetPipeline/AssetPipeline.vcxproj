@@ -154,6 +154,7 @@
     <ClInclude Include="AssetWriter.h" />
     <ClInclude Include="cgltf.h" />
     <ClInclude Include="Config.h" />
+    <ClInclude Include="CookedSkeleton.h" />
     <ClInclude Include="IAssetImporter.h" />
     <ClInclude Include="ImportContext.h" />
     <ClInclude Include="ImportSettings.h" />
@@ -164,6 +165,7 @@
     <ClInclude Include="SkeletonIR.h" />
     <ClInclude Include="Types.h" />
     <ClInclude Include="Vertex.h" />
+    <ClInclude Include="VertexHelper.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
