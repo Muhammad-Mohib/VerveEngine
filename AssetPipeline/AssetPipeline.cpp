@@ -26,14 +26,19 @@ int main()
 
 	AssetPipeline::AssetWriter::WriteMesh(MeshCooked.Value(), ctx.SourceDirectory, "VERVE_TEST2.meshbin");
 
-	if (!data.Skeleton.Joints.empty())
-	{
-		auto skeletonCooked = AssetPipeline::AssetCooker::CookSkeleton(data.Skeleton);
-		if (skeletonCooked.IsError())
-			AssetPipeline::Logger::Info(skeletonCooked.GetError().Message);
-		else
-			AssetPipeline::AssetWriter::WriteSkeleton(skeletonCooked.Value(), ctx.SourceDirectory, "VERVE_TEST2.skelbin");
+	if (data.Skeleton.Joints.empty())
+		return 1;
 
-	}
+	auto skeletonCooked = AssetPipeline::AssetCooker::CookSkeleton(data.Skeleton);
+	if (skeletonCooked.IsError())
+		AssetPipeline::Logger::Info(skeletonCooked.GetError().Message);
+	else
+		AssetPipeline::AssetWriter::WriteSkeleton(skeletonCooked.Value(), ctx.SourceDirectory, "VERVE_TEST2.skelbin");
+
+	RigDefinition rigDef;
+
+	auto rig = AssetCooker::CookRig(data.Skeleton, rigDef);
+	AssetWriter::WriteRig("C:\\Users\\mohib\\source\\repos\\VerveEngine\\AssetPipeline\\VERVE_TEST2.rigbin", rig.Value());
+
 	return 0;
 }

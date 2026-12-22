@@ -2,6 +2,7 @@
 #include <fstream>
 #include <iostream>
 #include "../Shared/SkinnedVertex.h"
+#include "../Shared/RigMath.h"
 
 SkeletonBin AssetReader::ReadSkelBin(const std::filesystem::path& path)
 {

@@ -38,6 +38,9 @@
     <Filter Include="Shared">
       <UniqueIdentifier>{7d8defda-7386-4a95-a54b-c5c150cda067}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Rigging">
+      <UniqueIdentifier>{01410c4c-d852-405d-b699-4d1186f9110f}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="AssetPipeline.cpp">
@@ -110,6 +113,9 @@
     </ClInclude>
     <ClInclude Include="VertexHelper.h">
       <Filter>Include\AssetCooking</Filter>
+    </ClInclude>
+    <ClInclude Include="RigDefinition.h">
+      <Filter>Rigging</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>

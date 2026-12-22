@@ -4,6 +4,7 @@
 #include "CookedSkeleton.h"
 #include <GLM/gtc/type_ptr.hpp>
 #include "VertexHelper.h"
+#include "../Shared/RigMath.h"
 
 //struct VertexHash
 //{
@@ -170,5 +171,40 @@ namespace AssetPipeline
 		//meshData.Vertices.reserve(meshData.Vertices.size() + Mesh.Positions.size());
 		//meshData.Indices.reserve(meshData.Indices.size() + Mesh.Indices.size());
 		return CookedMesh{header, meshData};
+	}
+	Result<RigData> AssetCooker::CookRig(const SkeletonIR& skeleton, RigDefinition& def)
+	{
+		const size_t count = skeleton.Joints.size();
+		RigData out;
+
+		const bool hasReference = !def.ReferenceTranslation.empty();
+		if (hasReference && (def.ReferenceTranslation.size() != count || def.ReferenceRotation.size() != count))
+			return Error{ "Reference pose has a different joint count than the skeleton" };
+
+		std::vector<glm::mat4> model(count);
+
+		for (size_t j = 0; j < count; ++j)
+		{
+			const JointIR& joint = skeleton.Joints[j];
+			const glm::vec3 t = hasReference ? def.ReferenceTranslation[j] : joint.Translation;
+			const glm::quat r = glm::normalize(hasReference ? def.ReferenceRotation[j] : joint.Rotation);
+
+			out.Reference.push_back({ { t.x, t.y, t.z },{ r.x, r.y, r.z, r.w } });
+
+			const glm::mat4 parent = joint.Parent == -1 ? joint.ParentWorld : model[joint.Parent];
+			model[j] = parent * RigMath::LocalMatrix(t, r, joint.Scale);
+		}
+
+		if (count > 0xFFFF || out.Chains.size() > 0xFFFF || out.ChainJoints.size() > 0xFFFF || out.Controls.size() > 0xFFFF)
+			return Error{ "Rig is too big for 16-bit counts" };
+
+		memcpy(out.header.Magic, "Rig_", 4);
+		out.header.Version = 1;
+		out.header.JointCount = static_cast<uint16_t>(count);
+		out.header.ChainCount = static_cast<uint16_t>(out.Chains.size());
+		out.header.ChainJointCount = static_cast<uint16_t>(out.ChainJoints.size());
+		out.header.ControlCount = static_cast<uint16_t>(out.Controls.size());
+
+		return out;
 	}
 }

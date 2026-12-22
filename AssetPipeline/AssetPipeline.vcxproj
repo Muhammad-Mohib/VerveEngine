@@ -161,6 +161,7 @@
     <ClInclude Include="Logger.h" />
     <ClInclude Include="MeshIR.h" />
     <ClInclude Include="Result.h" />
+    <ClInclude Include="RigDefinition.h" />
     <ClInclude Include="SceneIR.h" />
     <ClInclude Include="SkeletonIR.h" />
     <ClInclude Include="Types.h" />

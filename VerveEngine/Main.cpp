@@ -217,7 +217,7 @@ int main()
 		glUseProgram(shaderProgram);
 
 		glm::mat4 model = glm::mat4(1.0f);
-		model = glm::rotate(model, (float)glfwGetTime() * glm::radians(50.0f), glm::vec3(0.0f, 1.0f, 0.0f));
+		//model = glm::rotate(model, (float)glfwGetTime() * glm::radians(50.0f), glm::vec3(0.0f, 1.0f, 0.0f));
 
 		glm::mat4 view = glm::mat4(1.0f);
 
@@ -239,7 +239,7 @@ int main()
 		{
 			std::vector<JointPose> pose = bindPose;
 
-			pose[13].Rotation = pose[13].Rotation * glm::angleAxis(std::sin((float)glfwGetTime()) * 0.8f, glm::vec3(0.0f, 0.0f, 1.0f));
+			pose[1].Rotation = pose[1].Rotation * glm::angleAxis(std::sin((float)glfwGetTime()) * 0.8f, glm::vec3(0.0f, 0.0f, 1.0f));
 
 			std::vector<glm::mat4> skin = Pose::ComputeSkinMatrices(skeleton, pose);
 

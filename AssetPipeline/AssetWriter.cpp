@@ -30,4 +30,13 @@ namespace AssetPipeline
 		file.write(reinterpret_cast<const char*>(&skeleton.header), sizeof(skeleton.header));
 		file.write(reinterpret_cast<const char*>(skeleton.joints.data()), skeleton.joints.size() * sizeof(JointData));
 	}
+	void AssetWriter::WriteRig(const std::filesystem::path& path, const RigData& rig)
+	{
+		std::ofstream file(path, std::ios::binary);
+		file.write(reinterpret_cast<const char*> (&rig.header), sizeof(rig.header));
+		file.write(reinterpret_cast<const char*> (rig.Reference.data()), rig.Reference.size() * sizeof(rig.Reference[0]));
+		file.write(reinterpret_cast<const char*> (rig.Chains.data()), rig.Chains.size() * sizeof(rig.Chains[0]));
+		file.write(reinterpret_cast<const char*> (rig.ChainJoints.data()), rig.ChainJoints.size() * sizeof(rig.ChainJoints[0]));
+		file.write(reinterpret_cast<const char*> (rig.Controls.data()), rig.Controls.size() * sizeof(rig.Controls[0]));
+	}
 }
