@@ -37,6 +37,13 @@ int main()
 
 	RigDefinition rigDef;
 
+	const std::filesystem::path rigFile = std::filesystem::path(ctx.SourcePath).replace_extension(".rig.json");
+	if (std::filesystem::exists(rigFile))
+	{
+		auto loaded = LoadRigDefinition(rigFile);
+		rigDef = loaded.Value();
+	}
+
 	auto rig = AssetCooker::CookRig(data.Skeleton, rigDef);
 	AssetWriter::WriteRig("C:\\Users\\mohib\\source\\repos\\VerveEngine\\AssetPipeline\\VERVE_TEST2.rigbin", rig.Value());
 

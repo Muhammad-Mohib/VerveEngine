@@ -48,6 +48,9 @@
     <ClCompile Include="Pose.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="Rig.cpp">
+      <Filter>Animation</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Window.h">
@@ -67,6 +70,9 @@
     </ClInclude>
     <ClInclude Include="Pose.h">
       <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Rig.h">
+      <Filter>Animation</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>

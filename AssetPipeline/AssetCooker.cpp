@@ -5,6 +5,7 @@
 #include <GLM/gtc/type_ptr.hpp>
 #include "VertexHelper.h"
 #include "../Shared/RigMath.h"
+#include <unordered_set>
 
 //struct VertexHash
 //{
@@ -106,7 +107,7 @@ namespace AssetPipeline
 				for (size_t i = 0;i < Mesh.Positions.size();++i)
 				{
 					raw[i].Base = MakeVertex(Mesh, i);
-					if(!SetSkin(raw[i], Mesh.Joints[i], Mesh.Weights[i], jointCount))
+					if (!SetSkin(raw[i], Mesh.Joints[i], Mesh.Weights[i], jointCount))
 						return Error{ "A vertex uses a joint that doesn't exist" };
 				}
 
@@ -170,7 +171,7 @@ namespace AssetPipeline
 
 		//meshData.Vertices.reserve(meshData.Vertices.size() + Mesh.Positions.size());
 		//meshData.Indices.reserve(meshData.Indices.size() + Mesh.Indices.size());
-		return CookedMesh{header, meshData};
+		return CookedMesh{ header, meshData };
 	}
 	Result<RigData> AssetCooker::CookRig(const SkeletonIR& skeleton, RigDefinition& def)
 	{
@@ -195,16 +196,62 @@ namespace AssetPipeline
 			model[j] = parent * RigMath::LocalMatrix(t, r, joint.Scale);
 		}
 
+
+		// Bone names -> joint indices
+		std::unordered_map<std::string, int> indexOf;
+		for (size_t j = 0; j < count; ++j)
+			indexOf[skeleton.Joints[j].Name] = int(j);
+
+		auto parentModel = [&](int j) { const JointIR& joint = skeleton.Joints[j]; return joint.Parent == -1 ? joint.ParentWorld : model[joint.Parent]; };
+		auto toOwnSpace = [&](int j, glm::vec3 v) { return glm::normalize(glm::transpose(RigMath::RotationOf(model[j])) * v); };
+		auto toParent = [&](int j, glm::vec3 v) { return glm::normalize(glm::transpose(RigMath::RotationOf(parentModel(j))) * v); };
+
+		std::unordered_set<std::string> names; // chains and controls share one set of names
+
+		// 2. Controls
+		for (const ControlDef& c : def.Controls)
+		{
+			if (!names.insert(c.Name).second)
+				return Error{ "Two chains or controls are called " + c.Name };
+
+			const auto bone = indexOf.find(c.Bone);
+			if (bone == indexOf.end())
+				return Error{ "Control " + c.Name + ": no bone called " + c.Bone };
+			if (c.Name.size() >= sizeof(ControlData::Name))
+				return Error{ "Control name " + c.Name + " is longer than 31 characters" };
+
+			ControlData control{};                               // {} zeroes everything, so the name ends in '\0'
+			memcpy(control.Name, c.Name.data(), c.Name.size());
+			control.Joint = static_cast<uint16_t>(bone->second);
+			control.Type = c.Type;
+
+			glm::vec3 axis;
+			if (c.Type == ControlType::Rotate)
+			{
+				axis = toOwnSpace(bone->second, c.Axis);         // turn around the bone's own axis, wherever the bone is
+			}
+			else
+			{
+				// Translation is in the parent's units: one model unit along the axis is this much
+				const float parentScale = glm::length(glm::vec3(parentModel(bone->second)[0]));
+				axis = toParent(bone->second, c.Axis) / parentScale;
+			}
+			control.Axis[0] = axis.x;
+			control.Axis[1] = axis.y;
+			control.Axis[2] = axis.z;
+
+			out.Controls.push_back(control);
+		}
+
 		if (count > 0xFFFF || out.Chains.size() > 0xFFFF || out.ChainJoints.size() > 0xFFFF || out.Controls.size() > 0xFFFF)
 			return Error{ "Rig is too big for 16-bit counts" };
 
-		memcpy(out.header.Magic, "Rig_", 4);
-		out.header.Version = 1;
-		out.header.JointCount = static_cast<uint16_t>(count);
-		out.header.ChainCount = static_cast<uint16_t>(out.Chains.size());
-		out.header.ChainJointCount = static_cast<uint16_t>(out.ChainJoints.size());
-		out.header.ControlCount = static_cast<uint16_t>(out.Controls.size());
-
+		memcpy(out.Header.Magic, "Rig_", 4);
+		out.Header.Version = 1;
+		out.Header.JointCount = static_cast<uint16_t>(count);
+		out.Header.ChainCount = static_cast<uint16_t>(out.Chains.size());
+		out.Header.ChainJointCount = static_cast<uint16_t>(out.ChainJoints.size());
+		out.Header.ControlCount = static_cast<uint16_t>(out.Controls.size());
 		return out;
 	}
 }

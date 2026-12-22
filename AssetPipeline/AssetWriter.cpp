@@ -33,7 +33,7 @@ namespace AssetPipeline
 	void AssetWriter::WriteRig(const std::filesystem::path& path, const RigData& rig)
 	{
 		std::ofstream file(path, std::ios::binary);
-		file.write(reinterpret_cast<const char*> (&rig.header), sizeof(rig.header));
+		file.write(reinterpret_cast<const char*> (&rig.Header), sizeof(rig.Header));
 		file.write(reinterpret_cast<const char*> (rig.Reference.data()), rig.Reference.size() * sizeof(rig.Reference[0]));
 		file.write(reinterpret_cast<const char*> (rig.Chains.data()), rig.Chains.size() * sizeof(rig.Chains[0]));
 		file.write(reinterpret_cast<const char*> (rig.ChainJoints.data()), rig.ChainJoints.size() * sizeof(rig.ChainJoints[0]));

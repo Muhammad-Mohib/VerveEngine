@@ -1,0 +1,9 @@
+{
+  "controls": [
+    { "name": "LeftArm.Raise",  "bone": "mixamorig_LeftArm",  "type": "rotate",    "axis": [0, 0, 1] },
+    { "name": "RightArm.Raise", "bone": "mixamorig_RightArm", "type": "rotate",    "axis": [0, 0, -1] },
+    { "name": "Head.Turn",      "bone": "mixamorig_Head",     "type": "rotate",    "axis": [0, 1, 0] },
+    { "name": "Head.Nod",       "bone": "mixamorig_Head",     "type": "rotate",    "axis": [1, 0, 0] },
+    { "name": "Hips.Up",        "bone": "mixamorig_Hips",     "type": "translate", "axis": [0, 1, 0] }
+  ]
+}

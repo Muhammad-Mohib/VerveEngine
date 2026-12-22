@@ -3,6 +3,7 @@
 #include "../Shared/MeshData.h"
 #include "../Shared/MeshHeader.h"
 #include "../Shared/SkeletonHeader.h"
+#include "../Shared/RigFormat.h"
 
 struct MeshBin
 {
@@ -21,4 +22,5 @@ class AssetReader
 public:
 	SkeletonBin ReadSkelBin(const std::filesystem::path& path);
 	MeshBin ReadMeshBin(const std::filesystem::path& path);
+	RigData ReadRigBin(const std::filesystem::path& path);
 };

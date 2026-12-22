@@ -67,3 +67,64 @@ MeshBin AssetReader::ReadMeshBin(const std::filesystem::path& path)
 
     return MeshBin{header, meshData};
 }
+
+RigData AssetReader::ReadRigBin(const std::filesystem::path& path)
+{
+    std::ifstream file(path, std::ios::binary);
+    RigData rigData;
+    RigHeader& h = rigData.Header;
+    file.read(reinterpret_cast<char*>(&h), sizeof(h));
+
+    const uint64_t expected = sizeof(RigHeader)
+        + uint64_t(h.JointCount) * sizeof(RigJointPose)
+        + uint64_t(h.ChainCount) * sizeof(ChainData)
+        + uint64_t(h.ChainJointCount) * sizeof(uint16_t)
+        + uint64_t(h.ControlCount) * sizeof(ControlData);
+    if (std::filesystem::file_size(path) != expected)
+    {
+        std::cerr << "Rig file size doesn't match its header.\n";
+        return RigData();
+    }
+
+    rigData.Reference.resize(h.JointCount);
+    rigData.Chains.resize(h.ChainCount);
+    rigData.ChainJoints.resize(h.ChainJointCount);
+    rigData.Controls.resize(h.ControlCount);
+    file.read(reinterpret_cast<char*>(rigData.Reference.data()), rigData.Reference.size() * sizeof(rigData.Reference[0]));
+    file.read(reinterpret_cast<char*>(rigData.Chains.data()), rigData.Chains.size() * sizeof(rigData.Chains[0]));
+    file.read(reinterpret_cast<char*>(rigData.ChainJoints.data()), rigData.ChainJoints.size() * sizeof(rigData.ChainJoints[0]));
+    file.read(reinterpret_cast<char*>(rigData.Controls.data()), rigData.Controls.size() * sizeof(rigData.Controls[0]));
+    
+    if (!file)
+    {
+        std::cerr << "Rig file ended early.\n";
+        return RigData();
+    }
+
+    for (ChainData& chain : rigData.Chains)
+    {
+        chain.Name[sizeof(chain.Name) - 1] = '\0';
+        if (chain.JointCount == 0 || uint32_t(chain.FirstJoint) + chain.JointCount > h.ChainJointCount || chain.KeepTipRotation > 1)
+        {
+            std::cerr << "Rig chain " << chain.Name << " is broken.\n";
+            return RigData();
+        }
+    }
+    for (uint16_t joint : rigData.ChainJoints)
+        if (joint >= h.JointCount)
+        {
+            std::cerr << "Rig chain joint out of range.\n";
+            return RigData();
+        }
+    for (ControlData& control : rigData.Controls)
+    {
+        control.Name[sizeof(control.Name) - 1] = '\0';
+        if (control.Joint >= h.JointCount || uint8_t(control.Type) > uint8_t(ControlType::Translate))
+        {
+            std::cerr << "Rig control " << control.Name << " is broken.\n";
+            return RigData();
+        }
+    }
+
+    return rigData;
+}

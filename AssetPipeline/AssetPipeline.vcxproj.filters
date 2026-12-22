@@ -41,6 +41,12 @@
     <Filter Include="Rigging">
       <UniqueIdentifier>{01410c4c-d852-405d-b699-4d1186f9110f}</UniqueIdentifier>
     </Filter>
+    <Filter Include="ThirdParty">
+      <UniqueIdentifier>{ad453773-24cd-48b8-806a-2dd5ce3041bc}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="ThirdParty\nlohmann">
+      <UniqueIdentifier>{bdfc8a3b-55ea-4067-9192-0485d5971e56}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="AssetPipeline.cpp">
@@ -63,6 +69,9 @@
     </ClCompile>
     <ClCompile Include="AssetWriter.cpp">
       <Filter>Include\Serialization</Filter>
+    </ClCompile>
+    <ClCompile Include="RigDefinition.cpp">
+      <Filter>Source Files</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -117,5 +126,6 @@
     <ClInclude Include="RigDefinition.h">
       <Filter>Rigging</Filter>
     </ClInclude>
+    <ClInclude Include="json.hpp" />
   </ItemGroup>
 </Project>

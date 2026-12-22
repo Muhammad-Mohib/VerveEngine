@@ -4,7 +4,8 @@
 #include <glm/gtc/quaternion.hpp>
 #include <string>
 #include <vector>
-
+#include "Result.h"
+#include<filesystem>
 
 struct ChainDef
 {
@@ -35,3 +36,5 @@ struct RigDefinition
 	std::vector<glm::vec3> ReferenceTranslation;
 	std::vector<glm::quat> ReferenceRotation;
 };
+
+AssetPipeline::Result<RigDefinition> LoadRigDefinition(const std::filesystem::path& path);

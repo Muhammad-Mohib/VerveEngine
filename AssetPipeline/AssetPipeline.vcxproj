@@ -148,6 +148,7 @@
     <ClCompile Include="GLTFImporter.cpp" />
     <ClCompile Include="GLTFImporter.h" />
     <ClCompile Include="NodeIR.h" />
+    <ClCompile Include="RigDefinition.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="AssetCooker.h" />
@@ -158,6 +159,7 @@
     <ClInclude Include="IAssetImporter.h" />
     <ClInclude Include="ImportContext.h" />
     <ClInclude Include="ImportSettings.h" />
+    <ClInclude Include="json.hpp" />
     <ClInclude Include="Logger.h" />
     <ClInclude Include="MeshIR.h" />
     <ClInclude Include="Result.h" />

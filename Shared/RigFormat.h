@@ -5,7 +5,7 @@
 //   ControlData   x ControlCount
 #pragma once
 #include <cstdint>
-
+#include<vector>
 struct RigHeader
 {
 	char Magic[4];
@@ -52,7 +52,7 @@ struct ControlData
 
 struct RigData
 {
-	RigHeader header{};
+	RigHeader Header{};
 	std::vector<RigJointPose> Reference;
 	std::vector<ChainData> Chains;
 	std::vector<uint16_t> ChainJoints;

@@ -13,6 +13,7 @@
 #include "Config.h"
 #include "AssetReader.h"
 #include "Pose.h"
+#include "Rig.h"
 
 int main()
 {
@@ -106,12 +107,30 @@ int main()
 
 	auto assetImportedOne = assetReader.ReadMeshBin("C:\\Users\\mohib\\source\\repos\\VerveEngine\\AssetPipeline\\VERVE_TEST2.meshbin");
 	auto skeleton = assetReader.ReadSkelBin("C:\\Users\\mohib\\source\\repos\\VerveEngine\\AssetPipeline\\VERVE_TEST2.skelbin");
+	auto rigData = assetReader.ReadRigBin("C:\\Users\\mohib\\source\\repos\\VerveEngine\\AssetPipeline\\VERVE_TEST2.rigbin");
+	Rig rig;
+
+	if (!rig.Load(rigData, skeleton.header, skeleton.joints))
+		std::cerr << "Rig doesn't match the skeleton\n";
+	
+	// With no rig file yet, the reference pose must equal the bind pose
+	std::vector<JointPose> bindPose = Pose::BindPose(skeleton);
+	std::vector<JointPose> ref = rig.ReferencePose();
+	float maxDiff = 0.0f;
+	for (size_t j = 0; j < bindPose.size(); ++j)
+	{
+		maxDiff = std::max(maxDiff, glm::length(bindPose[j].Translation - ref[j].Translation));
+		maxDiff = std::max(maxDiff, 1.0f - std::abs(glm::dot(bindPose[j].Rotation, ref[j].Rotation)));
+	}
+	std::cout << "Reference vs bind: " << maxDiff << "\n";
 
 	const bool skinned = !skeleton.joints.empty() && skeleton.joints.size() <= 64;
 	if (!skeleton.joints.empty() && !skinned)
 		std::cerr << "Too many bones for the shader\n";
 
-	std::vector<JointPose> bindPose = Pose::BindPose(skeleton);
+	//std::vector<JointPose> bindPose = Pose::BindPose(skeleton);
+
+
 	shaderProgram = glCreateProgram();
 
 	glAttachShader(shaderProgram, VS);
@@ -142,49 +161,7 @@ int main()
 	ebo1.Upload(assetImportedOne.meshData.Indices, assetImportedOne.meshData.Indices.size() * sizeof(assetImportedOne.meshData.Indices[0]));
 
 
-	//unsigned int VAO, VBO;
-
-	//
-
-	//glGenBuffers(1, &VBO);
-	//glBindBuffer(GL_ARRAY_BUFFER, VBO);
-
-	//glGenVertexArrays(1, &VAO);
-	//glBindVertexArray(VAO);
-
-	//glBufferData(GL_ARRAY_BUFFER, sizeof(vertices), &vertices, GL_STATIC_DRAW);
-	//glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 6 * sizeof(float), (void*)0);
-	//glEnableVertexAttribArray(0);
-
-	//glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, 6*sizeof(float), (void*)(3*sizeof(float)));
-	//glEnableVertexAttribArray(1);
-
 	glEnable(GL_DEPTH_TEST);
-
-	//int totalFloats = sizeof(vertices) / sizeof(vertices[0]);
-
-	//for (int i = 0; i < totalFloats; i += 6)
-	//{
-	//	glm::vec4 apos(
-	//		vertices[i],
-	//		vertices[i + 1],
-	//		vertices[i + 2],
-	//		1.0f
-	//	);
-
-	//	auto x = projection * view * model * apos;
-
-	//	std::cout << "Clip: "
-	//		<< x.x << "  "
-	//		<< x.y << "  "
-	//		<< x.z << "  "
-	//		<< x.w << '\n';
-
-	//	std::cout << "NDC: "
-	//		<< x.x / x.w << "  "
-	//		<< x.y / x.w << "  "
-	//		<< x.z / x.w << "\n\n";
-	//}
 
 	for (int i = 0; i < std::min(10, (int)assetImportedOne.meshData.Indices.size()); i++)
 	{
@@ -209,6 +186,12 @@ int main()
 		}
 	}
 
+	const int armL = rig.FindControl("LeftArm.Raise");
+	const int armR = rig.FindControl("RightArm.Raise");
+	const int headTurn = rig.FindControl("Head.Turn");
+	const int headNod = rig.FindControl("Head.Nod");
+	const int hipsUp = rig.FindControl("Hips.Up");
+	std::cout << "Controls: " << armL << " " << armR << " " << headTurn << " " << headNod << " " << hipsUp << "\n";
 	while (!glfwWindowShouldClose(_window.GetGlfwWindow()))
 	{
 		glClearColor(0.3f, 0.5f, 0.2f, 1.0);
@@ -237,9 +220,13 @@ int main()
 
 		if (skinned)
 		{
-			std::vector<JointPose> pose = bindPose;
-
-			pose[1].Rotation = pose[1].Rotation * glm::angleAxis(std::sin((float)glfwGetTime()) * 0.8f, glm::vec3(0.0f, 0.0f, 1.0f));
+			std::vector<JointPose> pose = rig.ReferencePose();
+			const float t = (float)glfwGetTime();
+			rig.ApplyControl(pose, armL, 60.0f);
+			rig.ApplyControl(pose, armR, 60.0f);
+			rig.ApplyControl(pose, headTurn, std::sin(t) * 40.0f);
+			rig.ApplyControl(pose, headNod, 15.0f);
+			rig.ApplyControl(pose, hipsUp, -0.05f - 0.05f * std::sin(t * 2.0f));
 
 			std::vector<glm::mat4> skin = Pose::ComputeSkinMatrices(skeleton, pose);
 
